@@ -7,8 +7,10 @@ import { Mesh } from 'three'
 import type { ThreeElements } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 
-export default function Model(props: ThreeElements['group']) {
-  const { nodes } = useGLTF('/desktop.glb')
+const modelUrl = `${import.meta.env.BASE_URL}models/desktop.glb`
+
+export default function Desktop(props: ThreeElements['group']) {
+  const { nodes } = useGLTF(modelUrl)
   if (!(nodes.Screen instanceof Mesh)) {
     throw new Error('Expected a mesh named Screen in desktop.glb')
   }
@@ -21,4 +23,4 @@ export default function Model(props: ThreeElements['group']) {
   )
 }
 
-useGLTF.preload('/desktop.glb')
+useGLTF.preload(modelUrl)

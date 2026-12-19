@@ -1,10 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import Space from './components/Space';
+import Experience from './components/experience/Experience';
 import './globals.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <Space />
+    <Experience />
   </StrictMode>,
 );

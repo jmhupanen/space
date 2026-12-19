@@ -1,8 +1,6 @@
-'use client';
-import React from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import Desktop from '../../public/Desktop';
+import Desktop from './Desktop';
 import styles from './Space.module.css';
 
 const Space = () => {

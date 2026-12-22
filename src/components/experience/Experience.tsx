@@ -3,6 +3,7 @@ import { Physics } from '@react-three/rapier';
 import { Canvas } from '@react-three/fiber';
 import Apartment from '../apartment/Apartment';
 import KeyboardControls from '../interactions/KeyboardControls';
+import InteractionManager from '../interactions/InteractionManager';
 import Player, { spawn } from '../player/Player';
 import ExperienceUI from '../ui/ExperienceUI';
 import SceneBoundary from '../ui/SceneBoundary';
@@ -27,6 +28,7 @@ function Scene() {
       <Studio />
       <Player />
       <Apartment />
+      <InteractionManager />
     </>
   );
 }
@@ -51,7 +53,7 @@ export default function Experience() {
 
   return (
     <main onClick={event => {
-      if (event.target === canvas.current) walk();
+      if (!event.defaultPrevented && event.target === canvas.current) walk();
     }}>
       <SceneBoundary>
         {Panel && <Suspense fallback={null}><Panel /></Suspense>}

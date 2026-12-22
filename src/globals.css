@@ -92,3 +92,14 @@ kbd {
   box-shadow: 0 0 2px 1px #0009;
   pointer-events: none;
 }
+
+.prompt {
+  position: absolute;
+  top: calc(50% + 1.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.75rem;
+  background: #101523da;
+  pointer-events: none;
+}

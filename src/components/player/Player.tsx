@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 import { OrbitControls } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { CapsuleCollider, RigidBody, useBeforePhysicsStep, type RapierRigidBody } from '@react-three/rapier';
-import { Euler, MathUtils, Quaternion, Vector3, type Group } from 'three';
-import { monitorWidth, monitorZ, screenY } from '../apartment/layout';
+import { Euler, MathUtils, Vector3, type Group } from 'three';
+import { monitorZ, screenY } from '../apartment/layout';
 import { useExperience } from '../experience/store';
 
-const height = 1.8;
+const height = 1.77;
 const eyeHeight = 1.65;
 const radius = 0.28;
 const walkSpeed = 1.8;
@@ -15,7 +15,6 @@ const sensitivity = 0.002;
 export const spawn: [number, number, number] = [0, eyeHeight, 0.9];
 const target = new Vector3(0, screenY, monitorZ);
 const initialPitch = Math.atan2(screenY - eyeHeight, spawn[2] - monitorZ);
-const forward = new Quaternion();
 
 export default function Player() {
   const { mode, orbit, locked } = useExperience();
@@ -25,8 +24,6 @@ export default function Player() {
   const keys = useRef(new Set<string>());
   const look = useRef(new Euler(initialPitch, 0, 0, 'YXZ'));
   const velocity = useRef(new Vector3());
-  const destination = useRef(new Vector3());
-  const orbitPosition = useRef<Vector3 | null>(null);
 
   useEffect(() => {
     if (!walking) return;
@@ -68,31 +65,12 @@ export default function Player() {
     body.current.setLinvel(motion, true);
   });
 
-  useFrame(({ camera, size }, delta) => {
-    if (mode === 'loading' || mode === 'exploring') {
-      if (orbit && orbitPosition.current) {
-        camera.position.copy(orbitPosition.current);
-        camera.lookAt(target);
-      } else if (!orbit && eyes.current) {
-        eyes.current.getWorldPosition(camera.position);
-        camera.rotation.copy(look.current);
-      }
-      orbitPosition.current = null;
-      return;
+  useFrame(({ camera }) => {
+    if (!orbit && eyes.current && (mode === 'loading' || mode === 'exploring')) {
+      eyes.current.getWorldPosition(camera.position);
+      camera.rotation.copy(look.current);
     }
-    if (mode === 'paused') return;
-    if (orbit && !orbitPosition.current) orbitPosition.current = camera.position.clone();
-
-    const distance = Math.min(3.4, Math.max(0.59, monitorWidth * 1.25 * size.height / size.width));
-    const goal = destination.current.set(0, screenY, monitorZ + distance);
-    const blend = mode === 'computer' ? 1 : 1 - Math.exp(-9 * delta);
-    camera.position.lerp(goal, blend);
-    camera.quaternion.slerp(forward, blend);
-    if (mode === 'focusing' && camera.position.distanceTo(goal) < 0.001 &&
-        camera.quaternion.angleTo(forward) < 0.005) {
-      useExperience.getState().finishFocus();
-    }
-  });
+  }, -0.5); // After physics and before the interaction raycast.
 
   return (
     <>

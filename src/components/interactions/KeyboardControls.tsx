@@ -50,16 +50,18 @@ export default function KeyboardControls({ canvas, togglePause }: ControlsProps)
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.repeat || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+      const { mode, active, target, interact, leave } = useExperience.getState();
+      if (event.code === 'Escape' && active && mode !== 'paused') {
+        event.preventDefault();
+        leave();
+        return;
+      }
       if (event.target instanceof HTMLElement &&
           event.target.closest('input, textarea, select, [contenteditable]')) return;
 
-      const { mode, focus, leave } = useExperience.getState();
-      if (event.code === 'KeyE') focus();
+      if (event.code === 'KeyE' && mode === 'exploring') interact(target);
       if (event.code === 'KeyP') togglePause();
-      if (event.code === 'Escape') {
-        if (mode === 'computer' || mode === 'focusing') leave();
-        else if (mode === 'exploring') togglePause();
-      }
+      if (event.code === 'Escape' && mode === 'exploring') togglePause();
     }
 
     window.addEventListener('keydown', onKeyDown);

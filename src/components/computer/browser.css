@@ -1,0 +1,40 @@
+.icon.Browser {
+  border-radius: 50%;
+  background: linear-gradient(130deg, transparent 44%, white 45% 55%, transparent 56%) center / 64% 64% no-repeat,
+    radial-gradient(circle, transparent 54%, #fff9 55% 60%, transparent 61%),
+    linear-gradient(145deg, #51e4fd, #315bd5 65%, #5333b0);
+}
+
+.browser-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 10px;
+}
+.browser-toolbar button { width: 36px; padding: 3px; font-size: 24px; }
+.browser-toolbar button:disabled { opacity: 0.35; cursor: default; }
+.browser-toolbar input {
+  flex: 1;
+  min-width: 0;
+  margin-left: 6px;
+  border: 1px solid #ccd3e5;
+  border-radius: 20px;
+  padding: 7px 14px;
+  color: inherit;
+  font: 16px system-ui, sans-serif;
+}
+.window iframe, .browser-status {
+  flex: 1;
+  min-height: 0;
+  border: none;
+  background: white;
+}
+.browser-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.browser-status button { color: white; background: #315bd5; }
+.browser-status button:hover, .browser-status button:focus-visible { background: #2545a6; }

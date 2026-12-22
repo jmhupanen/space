@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { useSession } from './storage';
+import Browser, { type useBrowser } from './Browser';
 import { apps, changeBounds, updateWindows, workspace, type Action, type App, type AppWindow } from './windows';
 import './desktop.css';
 
@@ -27,9 +28,12 @@ interface Drag {
   pointer: number;
 }
 
-type DesktopProps = ReturnType<typeof useSession> & { active: boolean };
+type DesktopProps = ReturnType<typeof useSession> & {
+  active: boolean;
+  browser: ReturnType<typeof useBrowser>;
+};
 
-export default function Desktop({ active, session, failed, setSession }: DesktopProps) {
+export default function Desktop({ active, browser, session, failed, setSession }: DesktopProps) {
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<AppWindow>();
   const surface = useRef<HTMLDivElement>(null);
@@ -39,6 +43,7 @@ export default function Desktop({ active, session, failed, setSession }: Desktop
   const focused = windows.filter(win => !win.minimized).at(-1)?.app;
 
   function act(app: App, action: Action) {
+    if (app === 'Browser' && action === 'close') browser.go(null);
     setSession(state => state && { ...state, windows: updateWindows(state.windows, app, action) });
   }
 
@@ -98,6 +103,10 @@ export default function Desktop({ active, session, failed, setSession }: Desktop
               {app === 'Notes' ? (
                 <textarea aria-label="Note" placeholder="Write a note…" value={note}
                   onChange={event => setSession({ ...session, note: event.target.value })} />
+              ) : app === 'Browser' ? (
+                <Browser {...browser} active={active} onFocus={() => {
+                  if (focused !== app) act(app, 'show');
+                }} />
               ) : (
                 <div className="wallpapers">
                   {['Dusk', 'Alpine', 'Ember'].map(name => (

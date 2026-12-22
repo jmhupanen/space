@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Box3, Mesh } from 'three';
 import { useThree, type ThreeElements } from '@react-three/fiber';
 import Desktop from './Desktop';
+import { useBrowser } from './Browser';
 import { useSession } from './storage';
 import { workspace } from './windows';
 import { useExperience } from '../experience/store';
@@ -34,6 +35,7 @@ function Display({ y, scale }: { y: number; scale: number }) {
   const active = useExperience(state => state.mode === 'computer');
   const height = useThree(state => state.size.height);
   const session = useSession();
+  const browser = useBrowser(session.session?.windows.some(win => win.app === 'Browser') ?? false);
   const unitsPerPixel = 4.396 / workspace.width;
   return (
     <group position={[0, y, 0.436]}>
@@ -46,7 +48,7 @@ function Display({ y, scale }: { y: number; scale: number }) {
       <Html key={active ? 'flat' : 'perspective'} transform={!active} center={active}
         occlude position-z={0.005} zIndexRange={[1, 0]} eps={-1}
         distanceFactor={unitsPerPixel * (active ? height * scale : 400)} pointerEvents="none">
-        <Desktop active={active} {...session} />
+        <Desktop active={active} browser={browser} {...session} />
       </Html>
     </group>
   );

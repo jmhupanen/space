@@ -1,6 +1,8 @@
 ﻿import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { useSession } from './storage';
 import Minesweeper from './Minesweeper';
+import FileExplorer, { Notes } from './FileExplorer';
+import { writeText, type Entry } from './files';
 import Browser, { type useBrowser } from './Browser';
 import { apps, changeBounds, updateWindows, workspace, type Action, type App, type AppWindow } from './windows';
 import './desktop.css';
@@ -38,10 +40,24 @@ export default function Desktop({ active, browser, session, failed, setSession }
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<AppWindow>();
   const surface = useRef<HTMLDivElement>(null);
+  const [editorKey, setEditorKey] = useState(0);
 
   if (!session) return <div className="desktop" style={{ width: workspace.width }}>Starting…</div>;
-  const { windows, wallpaper, note } = session;
+  const { windows, wallpaper, files, folder } = session;
   const focused = windows.filter(win => !win.minimized).at(-1)?.app;
+
+  function openFile(path: string) {
+    // Reset any open Notes picker, even when reopening the same file.
+    setEditorKey(key => key + 1);
+    setSession(state => state && {
+      ...state, document: path, windows: updateWindows(state.windows, 'Notes', 'show'),
+    });
+  }
+
+  function create(entry: Entry) {
+    setSession(state => state && { ...state, files: [...state.files, entry] });
+    if (entry.kind === 'text') openFile(entry.path);
+  }
 
   function act(app: App, action: Action) {
     if (app === 'Browser' && action === 'close') browser.go(null);
@@ -106,8 +122,13 @@ export default function Desktop({ active, browser, session, failed, setSession }
                 <button aria-label="Close" onClick={() => act(app, 'close')}>×</button>
               </header>
               {app === 'Notes' ? (
-                <textarea aria-label="Note" placeholder="Write a note…" value={note}
-                  onChange={event => setSession({ ...session, note: event.target.value })} />
+                <Notes key={editorKey} files={files} path={session.document} open={openFile} create={create}
+                  edit={content => setSession(state => state && {
+                    ...state, files: writeText(state.files, state.document, content),
+                  })} />
+              ) : app === 'File Explorer' ? (
+                <FileExplorer files={files} folder={folder} open={openFile} create={create}
+                  navigate={folder => setSession(state => state && { ...state, folder })} />
               ) : app === 'Minesweeper' ? (
                 <Minesweeper game={session.game}
                   onChange={game => setSession(state => state && { ...state, game })} />

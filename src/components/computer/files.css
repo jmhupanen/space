@@ -1,0 +1,52 @@
+.icon.Explorer {
+  background: linear-gradient(165deg, #ffeab0 32%, #ffcc58 33%, #efa62d);
+  clip-path: polygon(0 10%, 40% 10%, 52% 22%, 100% 22%, 100% 92%, 0 92%);
+  border-radius: 12%;
+}
+
+.desktop .shortcut:has(.Explorer) { white-space: nowrap; }
+.file-browser { flex: 1; min-height: 0; overflow: auto; background: white; }
+.file-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-size: 16px;
+  background: #f5f6fc;
+  border-bottom: 1px solid #dfe3ef;
+}
+.file-bar span, .file-list button span:last-of-type {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.file-bar span { color: #505b79; padding: 0 6px; }
+.file-bar button:disabled { opacity: 0.4; cursor: default; }
+.file-bar input {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  padding: 7px;
+  border-radius: 6px;
+  border: 1px solid #9da7c0;
+}
+.file-browser [role=alert] { padding: 6px 16px; color: #b31c40; font-size: 15px; }
+.file-list { padding: 8px 8px 22px; }
+.file-list p { text-align: center; margin: 24px auto; color: #505b79; }
+.desktop .file-list button, .desktop .file-menu button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 6px;
+}
+.file-list small { color: #505b79; }
+.file-menu {
+  position: absolute;
+  left: 8px;
+  top: 100%;
+  padding: 6px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px #10132e33;
+}

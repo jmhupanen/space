@@ -1,15 +1,15 @@
 ﻿import { useEffect, useState } from 'react';
 import type { AppWindow } from './windows';
 import type { Game } from './minefield';
+import { initialFiles } from './files';
 
-interface Session {
+interface Session extends ReturnType<typeof initialFiles> {
   game?: Game;
   windows: AppWindow[];
-  note: string;
   wallpaper: string;
 }
 
-const initial: Session = { windows: [], note: '', wallpaper: 'Dusk' };
+const initial: Session = { windows: [], ...initialFiles(), wallpaper: 'Dusk' };
 
 export function useSession() {
   const [session, setSession] = useState<Session | null>(null);
@@ -36,7 +36,8 @@ export function useSession() {
         read.onsuccess = () => {
           if (disposed) return;
           setDatabase(open.result);
-          setSession(read.result ?? initial);
+          const { note, ...saved } = read.result ?? initial;
+          setSession(saved.files ? saved : { ...saved, ...initialFiles(note) });
         };
       };
     } catch {

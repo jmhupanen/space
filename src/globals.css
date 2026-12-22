@@ -68,3 +68,27 @@ kbd {
   padding: 2px 5px;
   color: #c1d5ff;
 }
+
+.instructions {
+  flex-direction: column;
+  margin: auto;
+  width: fit-content;
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #101523da;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 2px 1px #0009;
+  pointer-events: none;
+}

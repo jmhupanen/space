@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { Physics } from '@react-three/rapier';
 import { Canvas } from '@react-three/fiber';
 import Apartment from '../apartment/Apartment';
 import KeyboardControls from '../interactions/KeyboardControls';
-import Player from '../player/Player';
+import Player, { spawn } from '../player/Player';
 import ExperienceUI from '../ui/ExperienceUI';
 import SceneBoundary from '../ui/SceneBoundary';
 import Environment from './Environment';
@@ -31,17 +32,38 @@ function Scene() {
 }
 
 export default function Experience() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const paused = useExperience(state => state.mode === 'paused');
+
+  function walk() {
+    const { mode, orbit, locked } = useExperience.getState();
+    if (orbit || locked || (mode !== 'exploring' && mode !== 'paused')) return;
+    const failed = () => useExperience.setState({ lockFailed: true });
+    if (!canvas.current?.requestPointerLock) return failed();
+    canvas.current.requestPointerLock()?.catch(failed);
+  }
+
+  function togglePause() {
+    const state = useExperience.getState();
+    if (state.mode === 'paused' && state.resumeMode === 'exploring' && !state.orbit) walk();
+    else state.togglePause();
+  }
+
   return (
-    <main>
+    <main onClick={event => {
+      if (event.target === canvas.current) walk();
+    }}>
       <SceneBoundary>
         {Panel && <Suspense fallback={null}><Panel /></Suspense>}
-        <Canvas camera={{ position: [3.2, 3.5, 8], fov: 45 }}>
+        <Canvas ref={canvas} shadows camera={{ position: spawn, near: 0.01, far: 20, fov: 54 }}>
           <Suspense fallback={null}>
-            <Scene />
+            <Physics paused={paused} updatePriority={-2}>
+              <Scene />
+            </Physics>
           </Suspense>
         </Canvas>
-        <KeyboardControls />
-        <ExperienceUI />
+        <KeyboardControls canvas={canvas} togglePause={togglePause} />
+        <ExperienceUI walk={walk} togglePause={togglePause} />
       </SceneBoundary>
     </main>
   );

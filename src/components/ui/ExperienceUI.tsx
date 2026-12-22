@@ -1,7 +1,8 @@
 import { useExperience } from '../experience/store';
 
-export default function ExperienceUI() {
-  const { mode, focus, leave, togglePause } = useExperience();
+export default function ExperienceUI({ walk, togglePause }: { walk: () => void; togglePause: () => void }) {
+  const { mode, focus, leave, locked, orbit, lockFailed } = useExperience();
+  const error = lockFailed && !orbit && <p role="alert">Mouse capture failed. Click again to retry.</p>;
 
   if (mode === 'loading') {
     return (
@@ -15,8 +16,19 @@ export default function ExperienceUI() {
     return (
       <section className="overlay">
         <h1>Paused</h1>
-        <button onClick={togglePause}>Resume <kbd>Esc</kbd></button>
+        {error}
+        <button onClick={togglePause}>Resume <kbd>P</kbd></button>
       </section>
+    );
+  }
+  if (mode === 'exploring' && !orbit) {
+    if (locked) return <div className="crosshair" aria-hidden="true" />;
+    return (
+      <nav className="instructions" aria-label="Walking controls">
+        {error}
+        <button onClick={walk}>Click to walk</button>
+        <span><kbd>WASD</kbd> Move · Mouse to look · <kbd>Shift</kbd> Sprint · <kbd>E</kbd> Computer · <kbd>Esc</kbd> Pause</span>
+      </nav>
     );
   }
   return (

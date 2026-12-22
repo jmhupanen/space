@@ -5,7 +5,10 @@
 }
 
 .desktop .shortcut:has(.Explorer) { white-space: nowrap; }
-.file-browser { flex: 1; min-height: 0; overflow: auto; background: white; }
+.file-browser { position: relative; flex: 1; min-height: 0; overflow: auto; background: white; }
+.file-context { width: 156px; font-size: 16px; }
+.desktop .file-delete { color: #b31c40; }
+.desktop .file-list button[aria-expanded=true] { background: #93afff66; }
 .file-bar {
   position: relative;
   display: flex;
@@ -33,6 +36,7 @@
 }
 .file-browser [role=alert] { padding: 6px 16px; color: #b31c40; font-size: 15px; }
 .file-list { padding: 8px 8px 22px; }
+.file-list button { cursor: default; }
 .file-list p { text-align: center; margin: 24px auto; color: #505b79; }
 .desktop .file-list button, .desktop .file-menu button {
   width: 100%;

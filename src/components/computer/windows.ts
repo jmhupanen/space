@@ -36,6 +36,13 @@ function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, Math.round(value)));
 }
 
+export function dialogPosition(bounds: AppWindow['bounds'], dx: number, dy: number) {
+  return {
+    left: clamp(bounds.left + dx, 0, workspace.width - bounds.width),
+    top: clamp(bounds.top + dy, 0, workspace.height - bounds.height),
+  };
+}
+
 export type ShortcutLayout = Partial<Record<App, { left: number; top: number }>>;
 export const shortcutSize = 116;
 const inset = 20;

@@ -1,8 +1,17 @@
 ﻿import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  apps, changeBounds, dropShortcut, shortcutPosition, shortcutSize, updateWindows, workspace,
+  apps, changeBounds, dialogPosition, dropShortcut, shortcutPosition, shortcutSize, updateWindows, workspace,
 } from '../src/components/computer/windows.ts';
+
+test('dragging a dialog keeps its title and actions inside the workspace', () => {
+  const bounds = { left: 370, top: 200, width: 460, height: 220 };
+  assert.deepEqual(dialogPosition(bounds, 50, -30), { left: 420, top: 170 });
+  assert.deepEqual(dialogPosition(bounds, -900, -900), { left: 0, top: 0 });
+  assert.deepEqual(dialogPosition(bounds, 900, 900), {
+    left: workspace.width - bounds.width, top: workspace.height - bounds.height,
+  });
+});
 
 test('shortcuts snap to the grid and swap with occupied slots, including defaults', () => {
   const origin = shortcutPosition({}, 'Notes');

@@ -30,3 +30,19 @@ export function createEntry(files: Entry[], folder: string, kind: Entry['kind'],
 export function writeText(files: Entry[], path: string, content: string) {
   return files.map(file => file.path === path && file.kind === 'text' ? { ...file, content } : file);
 }
+
+// A null destination removes the entire subtree.
+export function changeEntry(state: ReturnType<typeof initialFiles>, path: string, destination: string | null) {
+  const includes = (candidate: string) => candidate === path || candidate.startsWith(path + '/');
+  const move = (candidate: string, fallback = '') => {
+    if (!includes(candidate)) return candidate;
+    return destination === null ? fallback : destination + candidate.slice(path.length);
+  };
+  const files = destination === null
+    ? state.files.filter(file => !includes(file.path))
+    : state.files.map(file => {
+      const next = move(file.path);
+      return next === file.path ? file : { ...file, path: next };
+    });
+  return { files, document: move(state.document), folder: move(state.folder, parent(path)) };
+}

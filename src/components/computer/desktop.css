@@ -106,3 +106,27 @@
 .wallpapers button { flex: 1; padding: 6px; flex-direction: column; }
 .wallpapers button[aria-pressed=true] { outline: 3px solid #617aba; }
 .wallpapers span { width: 100%; aspect-ratio: 1.4; border-radius: 6px; overflow: hidden; }
+
+.system-dialog {
+  z-index: 20;
+  inset: 0;
+  margin: auto;
+  width: 460px;
+  height: fit-content;
+  box-shadow: 0 16px 48px #10132e66;
+}
+.system-dialog:focus-within header { background: #cbd9ff; }
+.system-dialog header div { font-weight: 650; }
+.system-dialog p {
+  margin: 24px;
+  color: #505b79;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  max-height: 360px;
+  overflow: auto;
+}
+.dialog-actions { display: flex; justify-content: flex-end; gap: 12px; padding: 0 24px 24px; }
+.dialog-actions button { min-width: 108px; background: #e2e5ef; }
+.dialog-actions button:focus-visible { outline: 3px solid #617aba; outline-offset: 3px; }
+.dialog-actions button.destructive { background: #b31c40; color: white; }
+.dialog-actions button.destructive:hover { background: #941333; }

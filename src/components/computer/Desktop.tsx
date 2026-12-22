@@ -1,8 +1,9 @@
 ﻿import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { useSession } from './storage';
 import Minesweeper from './Minesweeper';
+import SystemDialog, { type Confirmation } from './SystemDialog';
 import FileExplorer, { Notes } from './FileExplorer';
-import { writeText, type Entry } from './files';
+import { changeEntry, writeText, type Entry } from './files';
 import Browser, { type useBrowser } from './Browser';
 import {
   apps, changeBounds, dropShortcut, shortcutPosition, shortcutSize, updateWindows, workspace,
@@ -16,9 +17,11 @@ function Clock() {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
-  return <time title={now.toLocaleDateString()}>{now.toLocaleTimeString([], {
-    hour: '2-digit', minute: '2-digit',
-  })}</time>;
+  const date = now.toLocaleDateString('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric',
+  }).replace(',', '');
+  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return <time title={now.toLocaleDateString()}>{date} {time}</time>;
 }
 
 function Icon({ app }: { app: App }) {
@@ -101,6 +104,8 @@ export default function Desktop({ active, browser, session, failed, setSession }
   const [preview, setPreview] = useState<AppWindow>();
   const surface = useRef<HTMLDivElement>(null);
   const [editorKey, setEditorKey] = useState(0);
+  const [dialog, setDialog] = useState<Confirmation & { owner: App }>();
+  const dialogCancel = useRef<HTMLButtonElement>(null);
 
   if (!session) return <div className="desktop" style={{ width: workspace.width }}>Starting…</div>;
   const { windows, wallpaper, files, folder } = session;
@@ -120,6 +125,10 @@ export default function Desktop({ active, browser, session, failed, setSession }
   }
 
   function act(app: App, action: Action) {
+    if (dialog?.owner === app) {
+      dialogCancel.current?.focus();
+      return;
+    }
     if (app === 'Browser' && action === 'close') browser.go(null);
     setSession(state => state && {
       ...state,
@@ -170,7 +179,8 @@ export default function Desktop({ active, browser, session, failed, setSession }
           if (!win || win.minimized) return null;
           const bounds = preview?.app === app ? preview.bounds : win.bounds;
           return (
-            <section key={app} aria-label={app} className={`window ${focused === app ? 'focused' : ''}`}
+            <section key={app} aria-label={app} inert={dialog?.owner === app}
+              className={`window ${focused === app && dialog?.owner !== app ? 'focused' : ''}`}
               style={{ zIndex: index + 1, ...(win.maximized ? { inset: 0 } : bounds) }}
               onPointerDownCapture={() => { if (focused !== app) act(app, 'show'); }}
               onFocusCapture={() => { if (focused !== app) act(app, 'show'); }}>
@@ -190,6 +200,11 @@ export default function Desktop({ active, browser, session, failed, setSession }
                   })} />
               ) : app === 'File Explorer' ? (
                 <FileExplorer files={files} folder={folder} open={openFile} create={create}
+                  confirm={request => setDialog({ ...request, owner: app })}
+                  change={(path, destination) => {
+                    setEditorKey(key => key + 1);
+                    setSession(state => state && { ...state, ...changeEntry(state, path, destination) });
+                  }}
                   navigate={folder => setSession(state => state && { ...state, folder })} />
               ) : app === 'Minesweeper' ? (
                 <Minesweeper game={session.game}
@@ -213,6 +228,7 @@ export default function Desktop({ active, browser, session, failed, setSession }
             </section>
           );
         })}
+        {dialog && <SystemDialog {...dialog} cancelRef={dialogCancel} close={() => setDialog(undefined)} />}
       </div>
       <footer>
         <strong>Space</strong>

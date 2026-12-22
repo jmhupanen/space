@@ -19,6 +19,11 @@ export default function FileExplorer({ files, folder, navigate, open, create, ca
   const entries = files.filter(entry => parent(entry.path) === folder)
     .sort((a, b) => a.kind.localeCompare(b.kind) || a.path.localeCompare(b.path));
 
+  function openEntry(entry: Entry) {
+    if (entry.kind === 'folder') navigate(entry.path);
+    else open(entry.path);
+  }
+
   function reset() {
     setKind(null);
     setName('');
@@ -64,7 +69,8 @@ export default function FileExplorer({ files, folder, navigate, open, create, ca
         {!entries.length && <p>This folder is empty</p>}
         {entries.map(entry => (
           <button key={entry.path} title={basename(entry.path)}
-            onClick={() => entry.kind === 'folder' ? navigate(entry.path) : open(entry.path)}>
+            onClick={event => { if (event.detail === 0) openEntry(entry); }}
+            onDoubleClick={() => openEntry(entry)}>
             <span aria-hidden="true" className={entry.kind === 'folder' ? 'icon Explorer' : 'icon Notes'} />
             <span>{basename(entry.path)}</span>
             <small>{entry.kind === 'folder' ? 'Folder' : 'Text file'}</small>

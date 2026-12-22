@@ -1,11 +1,12 @@
 ﻿import { useEffect, useState } from 'react';
-import type { AppWindow } from './windows';
+import { changeBounds, type AppWindow, type ShortcutLayout } from './windows';
 import type { Game } from './minefield';
 import { initialFiles } from './files';
 
 interface Session extends ReturnType<typeof initialFiles> {
   game?: Game;
   windows: AppWindow[];
+  shortcuts?: ShortcutLayout;
   wallpaper: string;
 }
 
@@ -37,6 +38,9 @@ export function useSession() {
           if (disposed) return;
           setDatabase(open.result);
           const { note, ...saved } = read.result ?? initial;
+          saved.windows = (saved.windows ?? []).map((win: AppWindow) => ({
+            ...win, bounds: changeBounds(win.bounds, false, 0, 0),
+          }));
           setSession(saved.files ? saved : { ...saved, ...initialFiles(note) });
         };
       };

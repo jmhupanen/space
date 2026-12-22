@@ -4,7 +4,10 @@ import Minesweeper from './Minesweeper';
 import FileExplorer, { Notes } from './FileExplorer';
 import { writeText, type Entry } from './files';
 import Browser, { type useBrowser } from './Browser';
-import { apps, changeBounds, updateWindows, workspace, type Action, type App, type AppWindow } from './windows';
+import {
+  apps, changeBounds, dropShortcut, shortcutPosition, shortcutSize, updateWindows, workspace,
+  type Action, type App, type AppWindow,
+} from './windows';
 import './desktop.css';
 
 function Clock() {
@@ -22,13 +25,70 @@ function Icon({ app }: { app: App }) {
   return <span aria-hidden="true" className={`icon ${app}`} />;
 }
 
-interface Drag {
-  win: AppWindow;
-  resize: boolean;
+interface PointerStart {
   x: number;
   y: number;
   scale: number;
   pointer: number;
+}
+
+interface Drag extends PointerStart {
+  win: AppWindow;
+  resize: boolean;
+}
+
+interface ShortcutProps {
+  app: App;
+  left: number;
+  top: number;
+  open: () => void;
+  drop: (left: number, top: number) => void;
+}
+
+function Shortcut({ app, left, top, open, drop }: ShortcutProps) {
+  const start = useRef<PointerStart | null>(null);
+  const dragged = useRef(false);
+  const [preview, setPreview] = useState<{ left: number; top: number }>();
+
+  function move(event: PointerEvent<HTMLButtonElement>) {
+    const origin = start.current;
+    if (!origin || origin.pointer !== event.pointerId) return;
+    const dx = event.clientX - origin.x;
+    const dy = event.clientY - origin.y;
+    if (!dragged.current && Math.hypot(dx, dy) < 5) return;
+    dragged.current = true;
+    const x = left + dx * origin.scale;
+    const y = top + dy * origin.scale;
+    if (event.type === 'pointerup') drop(x, y);
+    else setPreview({
+      left: Math.max(0, Math.min(x, workspace.width - shortcutSize)),
+      top: Math.max(0, Math.min(y, workspace.height - shortcutSize)),
+    });
+  }
+
+  return (
+    <button className={preview ? 'shortcut dragging' : 'shortcut'}
+      style={{ width: shortcutSize, height: shortcutSize, left, top, ...preview }}
+      onPointerDown={event => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        dragged.current = false;
+        start.current = {
+          x: event.clientX, y: event.clientY, pointer: event.pointerId,
+          scale: shortcutSize / event.currentTarget.getBoundingClientRect().width,
+        };
+      }}
+      onPointerMove={move} onPointerUp={move}
+      onLostPointerCapture={event => {
+        if (start.current?.pointer !== event.pointerId) return;
+        start.current = null;
+        setPreview(undefined);
+      }}
+      onClick={event => { if (event.detail === 0) open(); }}
+      onDoubleClick={() => { if (!dragged.current) open(); }}>
+      <Icon app={app} />{app}
+    </button>
+  );
 }
 
 type DesktopProps = ReturnType<typeof useSession> & {
@@ -98,9 +158,11 @@ export default function Desktop({ active, browser, session, failed, setSession }
       style={{ width: workspace.width }} onPointerMove={move} onLostPointerCapture={finish}>
       <div className="workspace" style={{ height: workspace.height }}>
         {apps.map(app => (
-          <button key={app} className="shortcut" onClick={() => act(app, 'show')}>
-            <Icon app={app} />{app}
-          </button>
+          <Shortcut key={app} app={app} {...shortcutPosition(session.shortcuts ?? {}, app)}
+            open={() => act(app, 'show')}
+            drop={(left, top) => setSession(state => state && {
+              ...state, shortcuts: dropShortcut(state.shortcuts ?? {}, app, left, top),
+            })} />
         ))}
         {apps.map(app => {
           const index = windows.findIndex(win => win.app === app);

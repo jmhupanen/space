@@ -9,19 +9,20 @@
 .desktop[inert], .desktop[inert] * { pointer-events: none; }
 .desktop button { border: none; background: transparent; padding: 8px 14px; }
 .desktop button:hover, .desktop button:focus-visible { background: #93afff40; }
+.desktop .shortcut:focus, .desktop .file-list button:focus { background: #93afff66; }
 
 .Dusk { --sky: #202659, #a279cd 44%, #ffb59a 68%; --ridge: #493972; --base: #161d46; }
 .Alpine { --sky: #063c60, #39a89b 44%, #f7e4ac 68%; --ridge: #22627a; --base: #0c303e; }
 .Ember { --sky: #672b59, #dc5762 44%, #ffbc70 68%; --ridge: #863951; --base: #351e39; }
 
-.workspace, .wallpapers span {
+.desktop, .wallpapers span {
   position: relative;
   isolation: isolate;
   background: radial-gradient(circle at 69% 45%, #fff6cf 0 7%, #ffdb9933 7.2%, transparent 26%),
     linear-gradient(var(--sky));
 }
 
-.workspace::before, .workspace::after, .wallpapers span::before, .wallpapers span::after {
+.desktop::before, .desktop::after, .wallpapers span::before, .wallpapers span::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -31,13 +32,20 @@
     73% 62%, 86% 44%, 90% 49%, 100% 37%, 100% 100%, 0 100%);
 }
 
-.workspace::after, .wallpapers span::after {
+.desktop::after, .wallpapers span::after {
   background: linear-gradient(165deg, var(--ridge), var(--base) 85%);
   clip-path: polygon(0 48%, 20% 67%, 26% 65%, 47% 80%, 61% 86%, 80% 75%, 100% 52%, 100% 100%, 0 100%);
 }
 
-.workspace { padding: 22px; }
-.desktop .shortcut { flex-direction: column; width: 116px; padding: 14px; text-shadow: 0 1px 5px #10142d; }
+.workspace { position: relative; overflow: clip; }
+.desktop .shortcut {
+  position: absolute;
+  flex-direction: column;
+  touch-action: none;
+  padding: 10px;
+  text-shadow: 0 1px 5px #10142d;
+}
+.shortcut.dragging { cursor: grabbing; opacity: 0.85; z-index: 10; }
 .icon { width: 26px; aspect-ratio: 1; border-radius: 22%; box-shadow: 0 2px 6px #0003; }
 .shortcut .icon { width: 56px; }
 .icon.Notes {
@@ -54,7 +62,7 @@
   align-items: center;
   gap: 12px;
 }
-.desktop footer { height: 60px; padding: 0 24px; background: #11152b; }
+.desktop footer { height: 60px; padding: 0 24px; background: #11152bcc; }
 .desktop strong { margin-right: 14px; letter-spacing: 1px; }
 .desktop time { margin-left: auto; font-variant-numeric: tabular-nums; }
 .desktop footer button { background: #ffffff10; }

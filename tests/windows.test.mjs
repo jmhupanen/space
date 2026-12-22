@@ -1,6 +1,32 @@
 ﻿import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changeBounds, updateWindows, workspace } from '../src/components/computer/windows.ts';
+import {
+  apps, changeBounds, dropShortcut, shortcutPosition, shortcutSize, updateWindows, workspace,
+} from '../src/components/computer/windows.ts';
+
+test('shortcuts snap to the grid and swap with occupied slots, including defaults', () => {
+  const origin = shortcutPosition({}, 'Notes');
+  const moved = dropShortcut({}, 'Notes', origin.left + shortcutSize + 4, origin.top - 3);
+  assert.deepEqual(moved.Notes, { left: origin.left + shortcutSize, top: origin.top });
+  const target = shortcutPosition({}, 'Browser');
+  const swapped = dropShortcut(moved, 'Notes', target.left, target.top);
+  assert.deepEqual(swapped.Notes, target);
+  assert.deepEqual(swapped.Browser, moved.Notes);
+  assert.deepEqual(dropShortcut(swapped, 'Browser', origin.left, origin.top).Browser, origin);
+});
+
+test('all shortcuts stay fully inside the workspace after repeated drops beyond its edges', () => {
+  let layout = {};
+  for (const app of apps) {
+    layout = dropShortcut(layout, app, 5000, 5000);
+    assert.equal(layout[app].left + shortcutSize, workspace.width - 20);
+    assert.equal(layout[app].top + shortcutSize, workspace.height - 20);
+  }
+  layout = dropShortcut(layout, 'Minesweeper', -5000, -5000);
+  assert.deepEqual(layout.Minesweeper, shortcutPosition({}, 'Notes'));
+  const positions = apps.map(app => JSON.stringify(shortcutPosition(layout, app)));
+  assert.equal(new Set(positions).size, apps.length);
+});
 
 test('launch, focus, minimize, restore and close keep one window per app', () => {
   let windows = updateWindows([], 'Notes', 'show');
@@ -25,11 +51,23 @@ test('maximize preserves normal bounds through minimize and restore', () => {
   assert.deepEqual(updateWindows(windows, 'Notes', 'maximize'), original);
 });
 
-test('drag and resize stay inside the work area above the taskbar', () => {
+test('dragging stops at the left edge and allows partial overflow on the right and bottom', () => {
   const bounds = updateWindows([], 'Notes', 'show')[0].bounds;
   const moved = changeBounds(bounds, false, -5000, 5000);
-  assert.equal(moved.left, 0);
-  assert.equal(moved.top + moved.height, workspace.height);
+  assert.deepEqual(moved, { ...bounds, left: 0, top: workspace.height - 32 });
+  const right = changeBounds(moved, false, 5000, -5000);
+  assert.deepEqual(right, { ...bounds, left: workspace.width - 32, top: 0 });
+  assert.deepEqual(changeBounds(right, false, bounds.left - right.left, bounds.top), bounds);
+});
+
+test('resizing a partially visible window avoids jumps', () => {
+  const bounds = updateWindows([], 'Notes', 'show')[0].bounds;
+  const corner = changeBounds(bounds, false, 5000, 5000);
+  assert.deepEqual(changeBounds(corner, true, 0, 0), corner);
+});
+
+test('on-screen resize stays inside the work area above the taskbar', () => {
+  const bounds = updateWindows([], 'Notes', 'show')[0].bounds;
   const expanded = changeBounds(bounds, true, 5000, 5000);
   assert.equal(expanded.left + expanded.width, workspace.width);
   assert.equal(expanded.top + expanded.height, workspace.height);

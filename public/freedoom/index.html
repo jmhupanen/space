@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Freedoom · Phase 1</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: black; color: #ffe2aa; font: bold 16px monospace; }
+  canvas { position: absolute; inset: 0; margin: auto; width: min(100vw, 133.333vh);
+    height: min(100vh, 75vw); outline: none; image-rendering: pixelated; }
+  main { position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
+    background: repeating-linear-gradient(#0000 0 3px,#0003 3px 4px), radial-gradient(#482121ed,#100e12fa); }
+  [hidden] { display: none }
+  h1 { margin: 0; font: italic 900 min(12vw,15vh) Impact, sans-serif;
+    letter-spacing: -.05em; color: #ffc257; text-shadow: 0 3px #be4027, 0 6px #441414; }
+  p { margin: 2vh auto; line-height: 1.5 }
+  progress { margin: auto; width: 60vw; accent-color: #ff8834 }
+  button { cursor: pointer; color: #24110a; background: #ffbf60; margin: .25em;
+    border: 0; padding: .6em 1em; font: inherit; box-shadow: 0 3px #a54025 }
+  button:hover, button:focus-visible { background: #ffeaba }
+  small { display: block; margin-top: 2vh; color: #e6cdc0 }
+  aside { position: absolute; bottom: 0; background: #731e13; width: 100%; text-align: center }
+  @media (max-height: 300px) { body { font-size: 13px } small { display:none } }
+</style>
+<canvas id="canvas" width="320" height="240" tabindex="0" aria-label="Freedoom gameplay"></canvas>
+<main>
+  <h1>FREEDOOM</h1>
+  <p id="status" role="status">PHASE 1 · Loading…</p>
+  <progress max="100"></progress>
+  <div id="actions" hidden>
+    <button id="play">Play with mouse</button>
+    <button id="keys">Keyboard only</button>
+    <small>WASD move · Arrows turn · Click or Ctrl fire · E use<br>
+      Shift run · 1–7 weapons · Esc menu / unlock · F10 release</small>
+  </div>
+  <div><button hidden id="retry">Retry</button></div>
+</main>
+<aside role="alert"></aside>
+<script type="module" src="./game.js"></script>
+</html>

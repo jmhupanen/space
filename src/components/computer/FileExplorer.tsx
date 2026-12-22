@@ -183,7 +183,8 @@ export function Notes({ files, path, edit, open, create }: NotesProps) {
           </div>
         )}
       </div>
-      <textarea aria-label="Note" placeholder="Write a note…" value={file.content}
+      {/* Session updates cross the monitor's React root. Let the browser keep the caret between renders. */}
+      <textarea key={path} aria-label="Note" placeholder="Write a note…" defaultValue={file.content}
         onChange={event => edit(event.target.value)} />
     </>
   );

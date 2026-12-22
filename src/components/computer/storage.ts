@@ -57,7 +57,9 @@ export function useSession() {
     if (!database || !session) return;
     const transaction = database.transaction('sessions', 'readwrite');
     transaction.onabort = () => setFailed(true);
-    transaction.objectStore('sessions').put(session, 'current');
+    // A new page should never download the game until the user launches it.
+    const windows = session.windows.filter(win => win.app !== 'Freedoom');
+    transaction.objectStore('sessions').put({ ...session, windows }, 'current');
   }, [database, session]);
 
   return { session, failed, setSession };

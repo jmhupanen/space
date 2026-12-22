@@ -35,6 +35,7 @@ function Display({ y, scale }: { y: number; scale: number }) {
   const active = useExperience(state => state.mode === 'computer');
   const height = useThree(state => state.size.height);
   const session = useSession();
+  const playing = session.session?.windows.some(win => win.app === 'Freedoom');
   const browser = useBrowser(session.session?.windows.some(win => win.app === 'Browser') ?? false);
   const unitsPerPixel = 4.396 / workspace.width;
   return (
@@ -45,11 +46,20 @@ function Display({ y, scale }: { y: number; scale: number }) {
       </mesh>
       {/* Head-on, use a flat projection to avoid seams between perspective-composited tiles.
           Recompute scale even when resizing leaves the projected center unchanged. */}
-      <Html key={active ? 'flat' : 'perspective'} transform={!active} center={active}
-        occlude position-z={0.005} zIndexRange={[1, 0]} eps={-1}
-        distanceFactor={unitsPerPixel * (active ? height * scale : 400)} pointerEvents="none">
-        <Desktop active={active} browser={browser} {...session} />
-      </Html>
+      {(active || playing) && (
+        <Html center occlude position-z={0.005} zIndexRange={[1, 0]} eps={-1}
+          distanceFactor={unitsPerPixel * height * scale} pointerEvents="none">
+          <div hidden={!active}>
+            <Desktop active={active} browser={browser} {...session} />
+          </div>
+        </Html>
+      )}
+      {!active && (
+        <Html transform occlude position-z={0.005} zIndexRange={[1, 0]} eps={-1}
+          distanceFactor={unitsPerPixel * 400} pointerEvents="none">
+          <Desktop active={false} previewOnly browser={browser} {...session} />
+        </Html>
+      )}
     </group>
   );
 }

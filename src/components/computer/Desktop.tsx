@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { useSession } from './storage';
 import Minesweeper from './Minesweeper';
+import Freedoom from './Freedoom';
 import SystemDialog, { type Confirmation } from './SystemDialog';
 import FileExplorer, { Notes } from './FileExplorer';
 import { changeEntry, writeText, type Entry } from './files';
@@ -95,11 +96,12 @@ function Shortcut({ app, left, top, open, drop }: ShortcutProps) {
 }
 
 type DesktopProps = ReturnType<typeof useSession> & {
+  previewOnly?: boolean;
   active: boolean;
   browser: ReturnType<typeof useBrowser>;
 };
 
-export default function Desktop({ active, browser, session, failed, setSession }: DesktopProps) {
+export default function Desktop({ active, browser, session, failed, setSession, previewOnly }: DesktopProps) {
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<AppWindow>();
   const surface = useRef<HTMLDivElement>(null);
@@ -176,12 +178,13 @@ export default function Desktop({ active, browser, session, failed, setSession }
         {apps.map(app => {
           const index = windows.findIndex(win => win.app === app);
           const win = windows[index];
-          if (!win || win.minimized) return null;
+          if (!win || (win.minimized && app !== 'Freedoom')) return null;
           const bounds = preview?.app === app ? preview.bounds : win.bounds;
           return (
             <section key={app} aria-label={app} inert={dialog?.owner === app}
               className={`window ${focused === app && dialog?.owner !== app ? 'focused' : ''}`}
-              style={{ zIndex: index + 1, ...(win.maximized ? { inset: 0 } : bounds) }}
+              style={{ display: win.minimized ? 'none' : undefined,
+                zIndex: index + 1, ...(win.maximized ? { inset: 0 } : bounds) }}
               onPointerDownCapture={() => { if (focused !== app) act(app, 'show'); }}
               onFocusCapture={() => { if (focused !== app) act(app, 'show'); }}>
               <header>
@@ -206,6 +209,8 @@ export default function Desktop({ active, browser, session, failed, setSession }
                     setSession(state => state && { ...state, ...changeEntry(state, path, destination) });
                   }}
                   navigate={folder => setSession(state => state && { ...state, folder })} />
+              ) : app === 'Freedoom' ? (
+                <Freedoom active={active && !dialog && focused === app} previewOnly={previewOnly} />
               ) : app === 'Minesweeper' ? (
                 <Minesweeper game={session.game}
                   onChange={game => setSession(state => state && { ...state, game })} />

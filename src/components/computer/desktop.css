@@ -84,6 +84,7 @@
 .window header button { font-size: 24px; width: 52px; border-radius: 0; }
 .window header button:last-child:hover { background: #c63553; color: white; }
 .window textarea {
+  user-select: text;
   flex: 1;
   padding: 24px;
   border: none;

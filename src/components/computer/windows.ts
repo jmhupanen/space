@@ -1,5 +1,5 @@
 export const workspace = { width: 1200, height: 620 };
-export const apps = ['Notes', 'File Explorer', 'Wallpaper', 'Browser', 'Minesweeper'] as const;
+export const apps = ['Notes', 'File Explorer', 'Wallpaper', 'Browser', 'Minesweeper', 'Freedoom'] as const;
 export type App = typeof apps[number];
 
 const defaults = {
@@ -8,6 +8,7 @@ const defaults = {
   Wallpaper: { left: 585, top: 180, width: 460, height: 290 },
   Browser: { left: 145, top: 24, width: 1010, height: 570 },
   Minesweeper: { left: 360, top: 14, width: 480, height: 592 },
+  Freedoom: { left: 240, top: 10, width: 720, height: 600 },
 };
 
 export interface AppWindow {
@@ -48,7 +49,16 @@ export const shortcutSize = 116;
 const inset = 20;
 
 export function shortcutPosition(layout: ShortcutLayout, app: App) {
-  return layout[app] ?? { left: inset, top: inset + apps.indexOf(app) * shortcutSize };
+  if (layout[app]) return layout[app];
+  const rows = Math.floor((workspace.height - 2 * inset) / shortcutSize);
+  let slot = apps.indexOf(app);
+  // An older saved layout may already use the first cell of the next column.
+  while (true) {
+    const left = inset + Math.floor(slot / rows) * shortcutSize;
+    const top = inset + (slot % rows) * shortcutSize;
+    if (!Object.values(layout).some(p => p.left === left && p.top === top)) return { left, top };
+    slot++;
+  }
 }
 
 export function dropShortcut(layout: ShortcutLayout, app: App, left: number, top: number) {
@@ -62,7 +72,10 @@ export function dropShortcut(layout: ShortcutLayout, app: App, left: number, top
     return position.left === target.left && position.top === target.top;
   });
   if (occupant === app) return layout;
-  const next = { ...layout, [app]: target };
+  // Freeze the resolved grid so moving an old shortcut cannot shift a new one.
+  const next: ShortcutLayout = {};
+  for (const item of apps) next[item] = shortcutPosition(layout, item);
+  next[app] = target;
   if (occupant) next[occupant] = shortcutPosition(layout, app);
   return next;
 }

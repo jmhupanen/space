@@ -13,6 +13,14 @@ test('dragging a dialog keeps its title and actions inside the workspace', () =>
   });
 });
 
+test('Freedoom wraps to the second column without disturbing a saved desktop', () => {
+  const position = shortcutPosition({}, 'Freedoom');
+  assert.deepEqual(position, { left: 20 + shortcutSize, top: 20 });
+  const saved = { Notes: position };
+  assert.deepEqual(shortcutPosition(saved, 'Browser'), shortcutPosition({}, 'Browser'));
+  assert.notDeepEqual(shortcutPosition(saved, 'Freedoom'), position);
+});
+
 test('shortcuts snap to the grid and swap with occupied slots, including defaults', () => {
   const origin = shortcutPosition({}, 'Notes');
   const moved = dropShortcut({}, 'Notes', origin.left + shortcutSize + 4, origin.top - 3);

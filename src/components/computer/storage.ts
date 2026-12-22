@@ -1,7 +1,9 @@
 ﻿import { useEffect, useState } from 'react';
 import type { AppWindow } from './windows';
+import type { Game } from './minefield';
 
 interface Session {
+  game?: Game;
   windows: AppWindow[];
   note: string;
   wallpaper: string;

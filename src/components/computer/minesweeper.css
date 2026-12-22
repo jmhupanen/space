@@ -1,0 +1,48 @@
+.icon.Minesweeper {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #ffdb86, #ff775e);
+  color: #242a43;
+  text-shadow: none;
+}
+.icon.Minesweeper::before { content: '✹'; font: bold 22px/1 system-ui; }
+.shortcut .icon.Minesweeper::before { font-size: 44px; }
+.desktop .shortcut:has(.Minesweeper) { font-size: 16px; padding-inline: 2px; }
+
+.sweeper { flex: 1; container-type: size; overflow: auto; display: flex; }
+.mine-panel {
+  width: clamp(300px, min(92cqw, 100cqh - 108px), 490px);
+  margin: auto;
+  padding: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+.mine-controls { display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+.desktop .mine-controls button { background: #354c94; color: white; font-size: 16px; }
+.desktop .mine-controls button:hover { background: #243775; }
+.mine-help { text-align: center; color: #47516e; font-size: clamp(13px, 3.3cqw, 16px); }
+.mine-grid {
+  display: grid;
+  aspect-ratio: 1;
+  grid-auto-rows: 1fr;
+  gap: 3px;
+  margin: 12px 0;
+  padding: 5px;
+  border-radius: 12px;
+  background: #afbcd9;
+}
+.desktop .mine-grid button {
+  padding: 0;
+  border-radius: 5px;
+  background: #eff5ff;
+  box-shadow: inset 0 -4px #cbd9fa;
+  font: 800 clamp(18px, 5cqw, 26px)/1 system-ui;
+}
+.desktop .mine-grid button:enabled:hover { background: #fff0bc; }
+.desktop .mine-grid button:focus-visible { outline: 3px solid #273973; }
+.desktop .mine-grid .open { background: #dce4f3; box-shadow: none; cursor: default; }
+.desktop .mine-grid .flag { color: #b72945; }
+.desktop .mine-grid .hit { background: #c73551; color: white; box-shadow: none; }
+.mine-grid .open[data-count="1"] { color: #204ebe; }
+.mine-grid .open[data-count="2"] { color: #067051; }
+.mine-grid .open[data-count="3"] { color: #b72945; }
+.mine-grid .open[data-count="4"] { color: #6337a9; }

@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { useSession } from './storage';
+import Minesweeper from './Minesweeper';
 import Browser, { type useBrowser } from './Browser';
 import { apps, changeBounds, updateWindows, workspace, type Action, type App, type AppWindow } from './windows';
 import './desktop.css';
@@ -44,7 +45,11 @@ export default function Desktop({ active, browser, session, failed, setSession }
 
   function act(app: App, action: Action) {
     if (app === 'Browser' && action === 'close') browser.go(null);
-    setSession(state => state && { ...state, windows: updateWindows(state.windows, app, action) });
+    setSession(state => state && {
+      ...state,
+      game: app === 'Minesweeper' && action === 'close' ? undefined : state.game,
+      windows: updateWindows(state.windows, app, action),
+    });
   }
 
   function start(event: PointerEvent, win: AppWindow, resize = false) {
@@ -103,6 +108,9 @@ export default function Desktop({ active, browser, session, failed, setSession }
               {app === 'Notes' ? (
                 <textarea aria-label="Note" placeholder="Write a note…" value={note}
                   onChange={event => setSession({ ...session, note: event.target.value })} />
+              ) : app === 'Minesweeper' ? (
+                <Minesweeper game={session.game}
+                  onChange={game => setSession(state => state && { ...state, game })} />
               ) : app === 'Browser' ? (
                 <Browser {...browser} active={active} onFocus={() => {
                   if (focused !== app) act(app, 'show');

@@ -1,32 +1,130 @@
-import { useMemo } from 'react';
-import { Box3, Mesh } from 'three';
-import type { ThreeElements } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
+﻿import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import type { useSession } from './storage';
+import { apps, changeBounds, updateWindows, workspace, type Action, type App, type AppWindow } from './windows';
+import './desktop.css';
 
-const modelUrl = `${import.meta.env.BASE_URL}models/desktop.glb`;
-
-export default function Desktop({ width, ...props }: ThreeElements['group'] & { width: number }) {
-  const { nodes } = useGLTF(modelUrl);
-  const { screen, bounds } = useMemo(() => {
-    const screen = nodes.Screen;
-    if (!(screen instanceof Mesh)) throw new Error('Missing Screen mesh in desktop.glb');
-    return { screen, bounds: new Box3().setFromObject(screen, true) };
-  }, [nodes]);
-
-  const scale = width / (bounds.max.x - bounds.min.x);
-  return (
-    <group {...props} scale={scale}>
-      <mesh geometry={screen.geometry} scale={screen.scale} castShadow receiveShadow
-        position={[0, screen.position.y - bounds.min.y, screen.position.z]}>
-        <meshStandardMaterial color="#282c33" roughness={0.5} />
-      </mesh>
-      {/* Inset inside the front bezel, in the original GLB coordinates. */}
-      <mesh position={[0, 2.1224 - bounds.min.y, 0.436]}>
-        <planeGeometry args={[4.396, 2.493]} />
-        <meshStandardMaterial color="#19304f" roughness={0.28} />
-      </mesh>
-    </group>
-  );
+function Clock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <time title={now.toLocaleDateString()}>{now.toLocaleTimeString([], {
+    hour: '2-digit', minute: '2-digit',
+  })}</time>;
 }
 
-useGLTF.preload(modelUrl);
+function Icon({ app }: { app: App }) {
+  return <span aria-hidden="true" className={`icon ${app}`} />;
+}
+
+interface Drag {
+  win: AppWindow;
+  resize: boolean;
+  x: number;
+  y: number;
+  scale: number;
+  pointer: number;
+}
+
+type DesktopProps = ReturnType<typeof useSession> & { active: boolean };
+
+export default function Desktop({ active, session, failed, setSession }: DesktopProps) {
+  const drag = useRef<Drag | null>(null);
+  const [preview, setPreview] = useState<AppWindow>();
+  const surface = useRef<HTMLDivElement>(null);
+
+  if (!session) return <div className="desktop" style={{ width: workspace.width }}>Starting…</div>;
+  const { windows, wallpaper, note } = session;
+  const focused = windows.filter(win => !win.minimized).at(-1)?.app;
+
+  function act(app: App, action: Action) {
+    setSession(state => state && { ...state, windows: updateWindows(state.windows, app, action) });
+  }
+
+  function start(event: PointerEvent, win: AppWindow, resize = false) {
+    if (win.maximized || event.button !== 0 || !event.isPrimary) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = {
+      win, resize, x: event.clientX, y: event.clientY, pointer: event.pointerId,
+      scale: workspace.width / surface.current!.getBoundingClientRect().width,
+    };
+  }
+
+  function move(event: PointerEvent) {
+    const current = drag.current;
+    if (!current || current.pointer !== event.pointerId) return;
+    const { win, resize, x, y, scale } = current;
+    setPreview({ ...win, bounds: changeBounds(win.bounds, resize,
+      (event.clientX - x) * scale, (event.clientY - y) * scale) });
+  }
+
+  function finish() {
+    drag.current = null;
+    if (!preview) return;
+    setSession(state => state && { ...state, windows: state.windows.map(win =>
+      win.app === preview.app ? { ...win, bounds: preview.bounds } : win) });
+    setPreview(undefined);
+  }
+
+  return (
+    <div className={`desktop ${wallpaper}`} ref={surface} inert={!active}
+      style={{ width: workspace.width }} onPointerMove={move} onLostPointerCapture={finish}>
+      <div className="workspace" style={{ height: workspace.height }}>
+        {apps.map(app => (
+          <button key={app} className="shortcut" onClick={() => act(app, 'show')}>
+            <Icon app={app} />{app}
+          </button>
+        ))}
+        {apps.map(app => {
+          const index = windows.findIndex(win => win.app === app);
+          const win = windows[index];
+          if (!win || win.minimized) return null;
+          const bounds = preview?.app === app ? preview.bounds : win.bounds;
+          return (
+            <section key={app} aria-label={app} className={`window ${focused === app ? 'focused' : ''}`}
+              style={{ zIndex: index + 1, ...(win.maximized ? { inset: 0 } : bounds) }}
+              onPointerDownCapture={() => { if (focused !== app) act(app, 'show'); }}
+              onFocusCapture={() => { if (focused !== app) act(app, 'show'); }}>
+              <header>
+                <div onPointerDown={event => start(event, win)} onDoubleClick={() => act(app, 'maximize')}>
+                  <Icon app={app} />{app}
+                </div>
+                <button aria-label="Minimize" onClick={() => act(app, 'minimize')}>−</button>
+                <button aria-label={win.maximized ? 'Restore' : 'Maximize'}
+                  onClick={() => act(app, 'maximize')}>{win.maximized ? '❐' : '□'}</button>
+                <button aria-label="Close" onClick={() => act(app, 'close')}>×</button>
+              </header>
+              {app === 'Notes' ? (
+                <textarea aria-label="Note" placeholder="Write a note…" value={note}
+                  onChange={event => setSession({ ...session, note: event.target.value })} />
+              ) : (
+                <div className="wallpapers">
+                  {['Dusk', 'Alpine', 'Ember'].map(name => (
+                    <button key={name} aria-pressed={wallpaper === name}
+                      onClick={() => setSession({ ...session, wallpaper: name })}>
+                      <span className={name} />{name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!win.maximized && <div className="resize" title="Resize"
+                onPointerDown={event => start(event, win, true)} />}
+            </section>
+          );
+        })}
+      </div>
+      <footer>
+        <strong>Space</strong>
+        {apps.map(app => windows.some(win => win.app === app) && (
+          <button key={app} aria-pressed={focused === app}
+            onClick={() => act(app, focused === app ? 'minimize' : 'show')}>
+            <Icon app={app} />{app}
+          </button>
+        ))}
+        {failed && <span role="alert">Changes may not be saved</span>}
+        <Clock />
+      </footer>
+    </div>
+  );
+}

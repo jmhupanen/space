@@ -1,4 +1,4 @@
-import Desktop from '../computer/Desktop';
+import Monitor from '../computer/Monitor';
 import Interactable, { type FocusInteraction } from '../interactions/Interactable';
 import Desk from './Desk';
 import Room from './Room';
@@ -9,7 +9,8 @@ const computer: FocusInteraction = {
   exitLabel: 'Leave computer',
   mode: 'computer',
   setView(view, aspect) {
-    const distance = Math.min(3.4, Math.max(0.59, monitorWidth * 1.25 / aspect));
+    // The display sits 0.436 model units in front of the monitor origin.
+    const distance = monitorWidth * 0.436 / 4.5 + Math.max(0.43, monitorWidth * 1.06 / aspect);
     view.position.set(0, screenY, monitorZ + distance);
     view.quaternion.identity();
   },
@@ -21,7 +22,7 @@ export default function Apartment() {
       <Room />
       <Desk />
       <Interactable interaction={computer}>
-        <Desktop width={monitorWidth} position={[0, tabletopY, monitorZ]} />
+        <Monitor width={monitorWidth} position={[0, tabletopY, monitorZ]} />
       </Interactable>
     </>
   );

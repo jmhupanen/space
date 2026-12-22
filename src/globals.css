@@ -103,3 +103,10 @@ kbd {
   background: #101523da;
   pointer-events: none;
 }
+
+.overlay, nav, .crosshair, .prompt { z-index: 2; }
+
+@media (max-height: 680px) {
+  nav:not(.instructions) { bottom: 1dvh; }
+  nav:not(.instructions) button { padding: 0.25rem 0.6rem; font-size: 12px; }
+}

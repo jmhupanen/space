@@ -1,8 +1,9 @@
 export const workspace = { width: 1200, height: 620 };
-export const apps = ['Notes', 'File Explorer', 'Wallpaper', 'Browser', 'Minesweeper', 'Freedoom'] as const;
+export const apps = ['Notes', 'File Explorer', 'Wallpaper', 'Browser', 'Minesweeper', 'Freedoom', 'Terminal'] as const;
 export type App = typeof apps[number];
 
 const defaults = {
+  Terminal: { left: 210, top: 65, width: 780, height: 490 },
   Notes: { left: 180, top: 62, width: 650, height: 460 },
   'File Explorer': { left: 400, top: 100, width: 660, height: 450 },
   Wallpaper: { left: 585, top: 180, width: 460, height: 290 },

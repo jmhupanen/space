@@ -1,0 +1,38 @@
+.icon.Terminal {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #253145, #0b101c);
+  color: #80f5c2;
+  font: bold 15px monospace;
+  border: 1px solid #728096;
+}
+.icon.Terminal::before { content: '>_'; }
+.shortcut .icon.Terminal { font-size: 30px; }
+
+.terminal {
+  flex: 1;
+  background: #101520;
+  color: #e0e7f2;
+  padding: 14px 18px;
+  overflow: auto;
+  user-select: text;
+  cursor: text;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 17px/1.45 Consolas, monospace;
+  scrollbar-color: #445169 #101520;
+}
+.terminal label { display: flex; flex-wrap: wrap; }
+.terminal span { color: #7ce5b5; font-weight: bold; max-width: 100%; }
+.terminal b { color: #8dbaff; }
+.terminal input {
+  flex: 1;
+  min-width: 8ch;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  border: none;
+  outline: none;
+  caret-color: #7ce5b5;
+}

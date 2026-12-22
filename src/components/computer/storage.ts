@@ -4,6 +4,7 @@ import type { Game } from './minefield';
 import { initialFiles } from './files';
 
 interface Session extends ReturnType<typeof initialFiles> {
+  terminalHistory?: string[];
   game?: Game;
   windows: AppWindow[];
   shortcuts?: ShortcutLayout;

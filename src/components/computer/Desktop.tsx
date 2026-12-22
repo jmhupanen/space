@@ -1,6 +1,8 @@
 ﻿import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { useSession } from './storage';
 import Minesweeper from './Minesweeper';
+import Terminal from './terminal/Terminal';
+import type { Runtime } from './terminal/runtime';
 import Freedoom from './Freedoom';
 import SystemDialog, { type Confirmation } from './SystemDialog';
 import FileExplorer, { Notes } from './FileExplorer';
@@ -96,12 +98,13 @@ function Shortcut({ app, left, top, open, drop }: ShortcutProps) {
 }
 
 type DesktopProps = ReturnType<typeof useSession> & {
+  terminal: Runtime;
   previewOnly?: boolean;
   active: boolean;
   browser: ReturnType<typeof useBrowser>;
 };
 
-export default function Desktop({ active, browser, session, failed, setSession, previewOnly }: DesktopProps) {
+export default function Desktop({ active, browser, session, failed, setSession, previewOnly, terminal }: DesktopProps) {
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<AppWindow>();
   const surface = useRef<HTMLDivElement>(null);
@@ -126,11 +129,18 @@ export default function Desktop({ active, browser, session, failed, setSession, 
     if (entry.kind === 'text') openFile(entry.path);
   }
 
+  function change(path: string, destination: string | null) {
+    setEditorKey(key => key + 1);
+    terminal.move({ path, destination });
+    setSession(state => state && { ...state, ...changeEntry(state, path, destination) });
+  }
+
   function act(app: App, action: Action) {
     if (dialog?.owner === app) {
       dialogCancel.current?.focus();
       return;
     }
+    if (action === 'close') terminal.close(app);
     if (app === 'Browser' && action === 'close') browser.go(null);
     setSession(state => state && {
       ...state,
@@ -204,11 +214,17 @@ export default function Desktop({ active, browser, session, failed, setSession, 
               ) : app === 'File Explorer' ? (
                 <FileExplorer files={files} folder={folder} open={openFile} create={create}
                   confirm={request => setDialog({ ...request, owner: app })}
-                  change={(path, destination) => {
-                    setEditorKey(key => key + 1);
-                    setSession(state => state && { ...state, ...changeEntry(state, path, destination) });
-                  }}
+                  change={change}
                   navigate={folder => setSession(state => state && { ...state, folder })} />
+              ) : app === 'Terminal' ? (
+                <Terminal runtime={terminal} active={active && !dialog && focused === app}
+                  files={files} windows={windows} history={session.terminalHistory ?? []}
+                  close={target => act(target, 'close')} change={change}
+                  confirm={request => setDialog({ ...request, owner: app })}
+                  save={(terminalHistory, updated) => {
+                    if (updated !== files) setEditorKey(key => key + 1);
+                    setSession(state => state && { ...state, terminalHistory, files: updated });
+                  }} />
               ) : app === 'Freedoom' ? (
                 <Freedoom active={active && !dialog && focused === app} previewOnly={previewOnly} />
               ) : app === 'Minesweeper' ? (

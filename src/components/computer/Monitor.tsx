@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Runtime } from './terminal/runtime';
 import { Box3, Mesh } from 'three';
 import { useThree, type ThreeElements } from '@react-three/fiber';
 import Desktop from './Desktop';
@@ -35,6 +36,8 @@ function Display({ y, scale }: { y: number; scale: number }) {
   const active = useExperience(state => state.mode === 'computer');
   const height = useThree(state => state.size.height);
   const session = useSession();
+  const [terminal] = useState(() => new Runtime());
+  useEffect(() => () => terminal.close('Terminal'), [terminal]);
   const playing = session.session?.windows.some(win => win.app === 'Freedoom');
   const browser = useBrowser(session.session?.windows.some(win => win.app === 'Browser') ?? false);
   const unitsPerPixel = 4.396 / workspace.width;
@@ -50,14 +53,14 @@ function Display({ y, scale }: { y: number; scale: number }) {
         <Html center occlude position-z={0.005} zIndexRange={[1, 0]} eps={-1}
           distanceFactor={unitsPerPixel * height * scale} pointerEvents="none">
           <div hidden={!active}>
-            <Desktop active={active} browser={browser} {...session} />
+            <Desktop active={active} browser={browser} terminal={terminal} {...session} />
           </div>
         </Html>
       )}
       {!active && (
         <Html transform occlude position-z={0.005} zIndexRange={[1, 0]} eps={-1}
           distanceFactor={unitsPerPixel * 400} pointerEvents="none">
-          <Desktop active={false} previewOnly browser={browser} {...session} />
+          <Desktop active={false} previewOnly browser={browser} terminal={terminal} {...session} />
         </Html>
       )}
     </group>
